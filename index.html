@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>DIMEP SISTEMA | Gestão de Problemas</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --bg-deep: #0a0f0d;
+            --glass-bg: rgba(18, 28, 23, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --green-accent: #2ee89b;
+            --green-glow: #1ccf7e;
+            --text-primary: #e8efe9;
+            --text-secondary: #a0b8aa;
+            --text-muted: #6b8074;
+            --amber-soft: #f0b95b;
+            --radius-xl: 24px;
+            --radius-lg: 18px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --radius-xs: 8px;
+            --shadow-elevated: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+            --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            --shadow-button: 0 4px 20px rgba(46, 232, 155, 0.25);
+            --transition-smooth: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1.2);
+            --font-display: 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background: var(--bg-deep);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        #particlesCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.1;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatOrb 20s ease-in-out infinite;
+        }
+        .bg-orb.orb1 {
+            width: 500px;
+            height: 500px;
+            background: #2ee89b;
+            top: -15%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+        .bg-orb.orb2 {
+            width: 400px;
+            height: 400px;
+            background: #1a8a56;
+            bottom: -12%;
+            right: -8%;
+            animation-delay: -7s;
+            animation-duration: 22s;
+        }
+        .bg-orb.orb3 {
+            width: 350px;
+            height: 350px;
+            background: #0f5c38;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -14s;
+            animation-duration: 26s;
+        }
+
+        @keyframes floatOrb {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+            25% {
+                transform: translate(70px, -50px) scale(1.2);
+            }
+            50% {
+                transform: translate(-40px, 60px) scale(0.85);
+            }
+            75% {
+                transform: translate(-60px, -40px) scale(1.1);
+            }
+        }
+
+        /* LOGIN */
+        .login-screen {
+            position: relative;
+            z-index: 10;
+            background: var(--glass-bg);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: 3rem 2.5rem;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: var(--shadow-elevated);
+            animation: slideUpFade 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(40px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .login-screen .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            margin-bottom: 2.2rem;
+        }
+        .login-screen .brand img {
+            height: 52px;
+            filter: drop-shadow(0 4px 12px rgba(46, 232, 155, 0.4));
+        }
+        .login-screen .brand span {
+            font-weight: 800;
+            font-size: 2rem;
+            color: #fff;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 40px rgba(46, 232, 155, 0.5);
+        }
+        .login-screen .brand span .accent {
+            color: var(--green-accent);
+        }
+        .login-screen h2 {
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 1.2rem;
+        }
+        .input-group i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        .login-screen input {
+            width: 100%;
+            padding: 1rem 1.2rem 1rem 2.8rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            color: #fff;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+        .login-screen input:focus {
+            border-color: var(--green-accent);
+            box-shadow: 0 0 0 4px rgba(46, 232, 155, 0.1), 0 0 25px rgba(46, 232, 155, 0.15);
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .login-screen input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .login-screen button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #1ccf7e 0%, #0f8c52 100%);
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            box-shadow: var(--shadow-button);
+            transition: var(--transition-smooth);
+        }
+        .login-screen button:hover {
+            box-shadow: 0 8px 35px rgba(46, 232, 155, 0.45);
+            transform: translateY(-2px);
+        }
+        .login-screen button:active {
+            transform: scale(0.96);
+        }
+
+        /* APP */
+        .app {
+            display: none;
+            width: 100%;
+            max-width: 1440px;
+            margin: 1.5rem auto;
+            padding: 0 1.8rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 1.8rem;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .topbar .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .topbar .brand img {
+            height: 38px;
+            filter: drop-shadow(0 3px 8px rgba(46, 232, 155, 0.4));
+        }
+        .topbar .brand strong {
+            font-size: 1.3rem;
+            color: #fff;
+            font-weight: 700;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            padding: 0.6rem 1.4rem;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #c8dcd0;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition-smooth);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #1ccf7e 0%, #0f8c52 100%);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: var(--shadow-button);
+        }
+        .nav-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--green-accent);
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(46, 232, 155, 0.2);
+        }
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .user-area span {
+            font-weight: 600;
+            color: #c8dcd0;
+            font-size: 0.9rem;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 0.35rem 1rem;
+            border-radius: 30px;
+        }
+        .btn-icon {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            color: #c8dcd0;
+            font-weight: 500;
+            transition: var(--transition-smooth);
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--green-accent);
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(46, 232, 155, 0.2);
+            transform: translateY(-1px);
+        }
+        .btn-manage {
+            background: rgba(26, 138, 86, 0.35) !important;
+            border-color: rgba(46, 232, 155, 0.3) !important;
+            color: #b0f0d0 !important;
+        }
+
+        /* SEÇÕES */
+        .section {
+            display: none;
+            animation: fadeInScale 0.4s ease-out;
+        }
+        .section.active {
+            display: block;
+        }
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.97);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 1.6rem 1.8rem;
+            box-shadow: var(--shadow-card);
+            transition: var(--transition-smooth);
+            margin-bottom: 1.5rem;
+        }
+        .card:hover {
+            box-shadow: var(--shadow-elevated);
+            border-color: rgba(255, 255, 255, 0.14);
+            transform: translateY(-2px);
+        }
+        .card h3 {
+            font-size: 1.15rem;
+            color: #fff;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+        .card h3 i {
+            color: var(--green-accent);
+            filter: drop-shadow(0 0 8px rgba(46, 232, 155, 0.5));
+        }
+
+        .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        .form-grid input,
+        .form-grid select,
+        .form-grid textarea {
+            flex: 1 1 180px;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xs);
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: var(--transition-smooth);
+            font-family: var(--font-display);
+            resize: vertical;
+        }
+        .form-grid input:focus,
+        .form-grid select:focus,
+        .form-grid textarea:focus {
+            border-color: var(--green-accent);
+            box-shadow: 0 0 0 4px rgba(46, 232, 155, 0.08);
+            background: rgba(255, 255, 255, 0.07);
+        }
+        .form-grid input::placeholder,
+        .form-grid textarea::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .file-upload {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1 1 180px;
+        }
+        .file-upload input[type="file"] {
+            padding: 0.6rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-xs);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.85rem;
+            width: 100%;
+            transition: var(--transition-smooth);
+        }
+        .file-upload input[type="file"]:hover {
+            border-color: var(--green-accent);
+            background: rgba(46, 232, 155, 0.05);
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #1ccf7e 0%, #0f8c52 100%);
+            border: none;
+            color: #fff;
+            font-weight: 700;
+            padding: 0.75rem 1.6rem;
+            border-radius: 30px;
+            cursor: pointer;
+            letter-spacing: 0.4px;
+            box-shadow: var(--shadow-button);
+            transition: var(--transition-smooth);
+            font-size: 0.9rem;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-green:hover {
+            box-shadow: 0 8px 30px rgba(46, 232, 155, 0.45);
+            transform: translateY(-2px);
+        }
+        .btn-green:active {
+            transform: scale(0.94);
+            transition: 0.1s;
+        }
+        .btn-green::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        .btn-green:active::after {
+            width: 250px;
+            height: 250px;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #c8dcd0;
+            box-shadow: none;
+            font-weight: 500;
+        }
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--green-accent);
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(46, 232, 155, 0.2);
+        }
+
+        /* FILTROS */
+        .filtros {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .filtros input,
+        .filtros select {
+            padding: 0.6rem 1rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            width: 140px;
+            color: #fff;
+            outline: none;
+            transition: var(--transition-smooth);
+            font-size: 0.85rem;
+            font-family: var(--font-display);
+        }
+        .filtros input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .filtros input:focus,
+        .filtros select:focus {
+            border-color: var(--green-accent);
+            box-shadow: 0 0 0 3px rgba(46, 232, 155, 0.08);
+        }
+        .filtros select option {
+            background: #1a2a21;
+            color: #fff;
+        }
+
+        /* TABELA */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+            max-height: 450px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+        }
+        .table-wrapper::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        .tabela-problemas {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 800px;
+        }
+        .tabela-problemas th {
+            background: rgba(46, 232, 155, 0.08);
+            padding: 0.8rem 0.7rem;
+            color: var(--green-accent);
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            text-align: left;
+        }
+        .tabela-problemas td {
+            padding: 0.7rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+        .tabela-problemas tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .thumbnail {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 2px solid transparent;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .thumbnail:hover {
+            transform: scale(1.15);
+            border-color: var(--green-accent);
+            box-shadow: 0 8px 24px rgba(46, 232, 155, 0.4);
+            z-index: 5;
+            position: relative;
+        }
+        .status-select {
+            padding: 0.35rem 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            color: #fff;
+            font-size: 0.8rem;
+            cursor: pointer;
+            outline: none;
+            font-family: var(--font-display);
+        }
+
+        /* KPI */
+        .kpi-row {
+            display: flex;
+            gap: 0.8rem;
+            margin: 1rem 0 1.2rem;
+            flex-wrap: wrap;
+        }
+        .kpi-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: var(--radius-md);
+            padding: 1rem 1.2rem;
+            text-align: center;
+            flex: 1;
+            min-width: 90px;
+            transition: var(--transition-smooth);
+            cursor: default;
+        }
+        .kpi-box:hover {
+            background: rgba(46, 232, 155, 0.06);
+            border-color: rgba(46, 232, 155, 0.25);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+        }
+        .kpi-box strong {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            display: block;
+            background: linear-gradient(135deg, #fff 0%, #b0f0d0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .kpi-box.accent strong {
+            background: linear-gradient(135deg, #2ee89b 0%, #8fffd0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .kpi-box span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .pdf-actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .pdf-actions select {
+            padding: 0.5rem 0.8rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            color: #fff;
+            outline: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: var(--font-display);
+        }
+        .pdf-actions select option {
+            background: #1a2a21;
+            color: #fff;
+        }
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            cursor: pointer;
+        }
+        .lightbox img {
+            max-width: 93%;
+            max-height: 93%;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            animation: zoomIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-dialog {
+            background: var(--glass-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            width: 90%;
+            max-width: 520px;
+            box-shadow: var(--shadow-elevated);
+            animation: slideUpFade 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-dialog h3 {
+            color: #fff;
+            margin-bottom: 1.2rem;
+        }
+        .modal-dialog .form-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .modal-dialog input,
+        .modal-dialog select {
+            padding: 0.7rem 1rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: var(--radius-xs);
+            color: #fff;
+            outline: none;
+            flex: 1;
+            min-width: 100px;
+            font-family: var(--font-display);
+        }
+        .modal-dialog ul {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+        .modal-dialog ul li {
+            padding: 0.5rem 0.7rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-close-modal {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #c8dcd0;
+            padding: 0.6rem 1.4rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        @media (max-width: 900px) {
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                border-radius: var(--radius-lg);
+                padding: 1rem 1.5rem;
+            }
+            .nav-buttons {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+            }
+            .user-area {
+                order: 2;
+                width: 100%;
+                justify-content: flex-end;
+            }
+            .brand {
+                order: 1;
+            }
+            .kpi-row {
+                flex-wrap: wrap;
+            }
+            .form-grid input,
+            .form-grid select,
+            .form-grid textarea,
+            .file-upload {
+                flex: 1 1 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particlesCanvas"></canvas>
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="bg-orb orb3"></div>
+
+    <!-- LOGIN -->
+    <div id="loginScreen" class="login-screen">
+        <div class="brand">
+            <img src="https://conteudos.dimep.com.br/hubfs/Logo_Dimep.svg" alt="DIMEP" onerror="this.style.display='none'">
+            <span>DIMEP <span class="accent">SISTEMA</span></span>
+        </div>
+        <h2>Acesso ao Painel de Gestão</h2>
+        <div class="input-group">
+            <i class="fas fa-user"></i>
+            <input type="text" id="loginUser" placeholder="Usuário" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="loginPass" placeholder="Senha">
+        </div>
+        <button id="btnLogin"><i class="fas fa-arrow-right-to-bracket"></i>&nbsp; Entrar</button>
+        <p style="margin-top:1rem;font-size:0.75rem;color:#5f6b62;">Acesso restrito a colaboradores autorizados.</p>
+    </div>
+
+    <!-- APP -->
+    <div id="appContainer" class="app">
+        <div class="topbar">
+            <div class="brand">
+                <img src="https://conteudos.dimep.com.br/hubfs/Logo_Dimep.svg" alt="DIMEP" onerror="this.style.display='none'">
+                <strong>DIMEP <span style="color:var(--green-accent);">SISTEMA</span></strong>
+            </div>
+            <div class="nav-buttons">
+                <button class="nav-btn active" data-section="lancamento"><i class="fas fa-plus-circle"></i> Lançamento</button>
+                <button class="nav-btn" data-section="historico"><i class="fas fa-history"></i> Histórico</button>
+                <button class="nav-btn" data-section="kpis"><i class="fas fa-chart-pie"></i> KPIs & Relatório</button>
+            </div>
+            <div class="user-area">
+                <span id="loggedUserLabel"></span>
+                <button id="btnManageUsers" class="btn-icon btn-manage" style="display:none;"><i class="fas fa-users-cog"></i> Usuários</button>
+                <button id="btnLogout" class="btn-icon"><i class="fas fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </div>
+
+        <!-- SEÇÃO LANÇAMENTO -->
+        <div id="secaoLancamento" class="section active">
+            <div class="card">
+                <h3><i class="fas fa-exclamation-triangle"></i> Registrar Novo Problema</h3>
+                <div class="form-grid">
+                    <input type="text" id="inspetor" placeholder="Nome do Inspetor">
+                    <input type="text" id="lote" placeholder="Nº do Lote">
+                    <input type="text" id="titulo" placeholder="Título do problema">
+                    <input type="text" id="motivo" placeholder="Motivo / Causa">
+                    <textarea id="observacao" placeholder="Observação detalhada..." rows="2" style="flex:2 1 300px;"></textarea>
+                    <div class="file-upload">
+                        <input type="file" id="fotoInput" accept="image/*" title="Anexar foto">
+                    </div>
+                    <button class="btn-green" id="btnSalvar"><i class="fas fa-save"></i>&nbsp; Salvar Registro</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO HISTÓRICO -->
+        <div id="secaoHistorico" class="section">
+            <div class="card">
+                <h3><i class="fas fa-history"></i> Histórico de Problemas</h3>
+                <div class="filtros">
+                    <input type="text" id="filtroInspetor" placeholder="🔍 Inspetor">
+                    <input type="text" id="filtroMotivo" placeholder="🔍 Motivo">
+                    <input type="text" id="filtroMes" placeholder="Mês (1-12)">
+                    <input type="text" id="filtroDia" placeholder="Dia">
+                    <button class="btn-green" id="btnFiltrar"><i class="fas fa-filter"></i> Filtrar</button>
+                    <button class="btn-green btn-outline" id="btnLimparFiltro">Limpar</button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="tabela-problemas">
+                        <thead>
+                            <tr>
+                                <th>Foto</th>
+                                <th>Inspetor</th>
+                                <th>Lote</th>
+                                <th>Título</th>
+                                <th>Motivo</th>
+                                <th>Status</th>
+                                <th>Data/Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO KPIs -->
+        <div id="secaoKpis" class="section">
+            <div class="card">
+                <h3><i class="fas fa-chart-bar"></i> Indicadores de Desempenho</h3>
+                <div class="kpi-row">
+                    <div class="kpi-box"><strong id="kpiTotal">0</strong><span>Total</span></div>
+                    <div class="kpi-box accent"><strong id="kpiResolvidos">0</strong><span>Resolvidos</span></div>
+                    <div class="kpi-box"><strong id="kpiPendentes">0</strong><span>Pendentes</span></div>
+                    <div class="kpi-box"><strong id="kpiMotivos">0</strong><span>Motivos Distintos</span></div>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:1.5rem;">
+                    <div style="flex:1; min-width:280px;">
+                        <canvas id="chartInspetores" width="300" height="180"></canvas>
+                    </div>
+                    <div style="flex:1; min-width:280px;">
+                        <canvas id="chartStatus" width="300" height="180"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top:1rem;">
+                    <canvas id="chartMotivos" width="400" height="180"></canvas>
+                </div>
+                <div class="pdf-actions" style="margin-top:1.5rem;">
+                    <select id="periodoPdf">
+                        <option value="todos">Todos os registros</option>
+                        <option value="semana">Última Semana</option>
+                        <option value="mes">Último Mês</option>
+                        <option value="ano">Último Ano</option>
+                    </select>
+                    <button class="btn-green" id="btnGerarPdf"><i class="fas fa-file-pdf"></i>&nbsp; Gerar Relatório PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX -->
+    <div id="lightbox" class="lightbox" onclick="this.style.display='none'"><img id="lightboxImg" src="" alt="Foto"></div>
+
+    <!-- MODAL USUÁRIOS -->
+    <div id="modalUsuarios" class="modal-overlay">
+        <div class="modal-dialog">
+            <h3><i class="fas fa-users-cog"></i> Gerenciar Usuários</h3>
+            <div class="form-row">
+                <input type="text" id="novoUsuario" placeholder="Novo usuário">
+                <input type="password" id="novaSenha" placeholder="Senha">
+                <select id="novoTipo"><option value="padrao">Padrão</option><option value="admin">Admin</option></select>
+                <button id="btnCriarUsuario" class="btn-green">Criar</button>
+            </div>
+            <ul id="listaUsuarios"></ul>
+            <button id="btnFecharModal" class="btn-close-modal">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const STORAGE_USERS = 'dimep_users_v3';
+            const STORAGE_PROBLEMS = 'dimep_problems_v3';
+
+            let currentUser = null;
+            let problemas = [];
+            let users = [];
+
+            // ---------- TOAST ----------
+            function showToast(msg, type = 'success') {
+                const container = document.createElement('div');
+                container.style.cssText =
+                    'position:fixed;top:20px;right:20px;z-index:9999;padding:0.9rem 1.4rem;border-radius:12px;color:#fff;font-weight:500;font-size:0.9rem;box-shadow:0 10px 30px rgba(0,0,0,0.5);backdrop-filter:blur(15px);letter-spacing:0.2px;animation:slideInRight 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, fadeOutRight 0.4s 2.5s forwards;';
+                container.style.background = type === 'success' ? 'rgba(46,232,155,0.2)' :
+                    'rgba(255,107,122,0.2)';
+                container.style.border = type === 'success' ? '1px solid rgba(46,232,155,0.4)' :
+                    '1px solid rgba(255,107,122,0.4)';
+                container.innerHTML =
+                    `<i class="fas fa-${type==='success'?'check-circle':'exclamation-circle'}"></i> ${msg}`;
+                document.body.appendChild(container);
+                setTimeout(() => container.remove(), 3000);
+            }
+
+            // Injetar keyframes dinamicamente
+            const styleSheet = document.createElement('style');
+            styleSheet.textContent = `
+            @keyframes slideInRight { from { transform: translateX(120%); opacity:0; } to { transform: translateX(0); opacity:1; } }
+            @keyframes fadeOutRight { from { transform: translateX(0); opacity:1; } to { transform: translateX(60%); opacity:0; } }
+          `;
+            document.head.appendChild(styleSheet);
+
+            // ---------- DADOS ----------
+            function inicializarDados() {
+                if (!localStorage.getItem(STORAGE_USERS)) {
+                    localStorage.setItem(STORAGE_USERS, JSON.stringify([{ username: 'Admin', password: '20362881',
+                        role: 'admin' }]));
+                }
+                if (!localStorage.getItem(STORAGE_PROBLEMS)) {
+                    localStorage.setItem(STORAGE_PROBLEMS, JSON.stringify([]));
+                }
+                users = JSON.parse(localStorage.getItem(STORAGE_USERS)) || [];
+                problemas = JSON.parse(localStorage.getItem(STORAGE_PROBLEMS)) || [];
+            }
+
+            function salvarProblemas() { localStorage.setItem(STORAGE_PROBLEMS, JSON.stringify(problemas)); }
+
+            function salvarUsuarios() { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
+
+            // ---------- LOGIN ----------
+            document.getElementById('btnLogin').addEventListener('click', () => {
+                const u = document.getElementById('loginUser').value.trim();
+                const p = document.getElementById('loginPass').value.trim();
+                const found = users.find(x => x.username === u && x.password === p);
+                if (found) {
+                    currentUser = found;
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('appContainer').style.display = 'block';
+                    document.getElementById('loggedUserLabel').innerHTML =
+                        `<i class="fas fa-circle" style="color:#2ee89b;font-size:0.5rem;margin-right:6px;"></i> ${found.username}`;
+                    if (found.role === 'admin') document.getElementById('btnManageUsers').style.display =
+                        'inline-block';
+                    navegarPara('lancamento');
+                    atualizarTudo();
+                    showToast(`Bem-vindo, ${found.username}!`, 'success');
+                } else {
+                    showToast('Credenciais inválidas.', 'error');
+                }
+            });
+            document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') document
+                    .getElementById('btnLogin').click(); });
+
+            document.getElementById('btnLogout').addEventListener('click', () => {
+                currentUser = null;
+                document.getElementById('appContainer').style.display = 'none';
+                document.getElementById('loginScreen').style.display = 'block';
+                document.getElementById('btnManageUsers').style.display = 'none';
+            });
+
+            // ---------- NAVEGAÇÃO ----------
+            const navBtns = document.querySelectorAll('.nav-btn');
+            const secoes = {
+                lancamento: document.getElementById('secaoLancamento'),
+                historico: document.getElementById('secaoHistorico'),
+                kpis: document.getElementById('secaoKpis')
+            };
+
+            function navegarPara(secao) {
+                Object.keys(secoes).forEach(s => secoes[s].classList.remove('active'));
+                secoes[secao].classList.add('active');
+                navBtns.forEach(b => b.classList.remove('active'));
+                document.querySelector(`.nav-btn[data-section="${secao}"]`).classList.add('active');
+                if (secao === 'kpis') atualizarKPIs();
+                if (secao === 'historico') atualizarHistorico();
+            }
+
+            navBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    navegarPara(btn.dataset.section);
+                });
+            });
+
+            // ---------- SALVAR PROBLEMA ----------
+            document.getElementById('btnSalvar').addEventListener('click', () => {
+                const inspetor = document.getElementById('inspetor').value.trim();
+                const lote = document.getElementById('lote').value.trim();
+                const titulo = document.getElementById('titulo').value.trim();
+                const motivo = document.getElementById('motivo').value.trim();
+                const observacao = document.getElementById('observacao').value.trim();
+                const file = document.getElementById('fotoInput').files[0];
+                if (!inspetor || !titulo) {
+                    showToast('Inspetor e Título são obrigatórios.', 'error');
+                    return;
+                }
+                const salvar = (fotoUrl) => {
+                    problemas.push({
+                        id: Date.now(),
+                        inspetor,
+                        lote,
+                        titulo,
+                        motivo,
+                        observacao,
+                        foto: fotoUrl || '',
+                        status: 'Pendente',
+                        data: new Date().toISOString()
+                    });
+                    salvarProblemas();
+                    limparForm();
+                    atualizarTudo();
+                    showToast('Problema registrado com sucesso!', 'success');
+                };
+                if (file) {
+                    const r = new FileReader();
+                    r.onload = e => salvar(e.target.result);
+                    r.readAsDataURL(file);
+                } else salvar('');
+            });
+
+            function limparForm() {
+                ['inspetor', 'lote', 'titulo', 'motivo', 'observacao'].forEach(id => document.getElementById(id)
+                    .value = '');
+                document.getElementById('fotoInput').value = '';
+            }
+
+            // ---------- RENDER HISTÓRICO ----------
+            function atualizarHistorico(filtro = {}) {
+                let lista = [...problemas];
+                if (filtro.inspetor) lista = lista.filter(p => p.inspetor.toLowerCase().includes(filtro.inspetor
+                    .toLowerCase()));
+                if (filtro.motivo) lista = lista.filter(p => (p.motivo || '').toLowerCase().includes(filtro.motivo
+                    .toLowerCase()));
+                if (filtro.mes) lista = lista.filter(p => new Date(p.data).getMonth() + 1 === parseInt(filtro.mes));
+                if (filtro.dia) lista = lista.filter(p => new Date(p.data).getDate() === parseInt(filtro.dia));
+
+                const tbody = document.getElementById('tabelaBody');
+                tbody.innerHTML = lista.length === 0 ?
+                    '<tr><td colspan="7" style="text-align:center;padding:2rem;color:#6b8074;">Nenhum registro encontrado.</td></tr>' :
+                    '';
+                lista.forEach(p => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                <td>${p.foto?`<img src="${p.foto}" class="thumbnail" onclick="abrirLightbox('${p.foto.replace(/'/g, "\\'")}')">`:'—'}</td>
+                <td>${p.inspetor}</td><td>${p.lote||'—'}</td><td>${p.titulo}</td><td>${p.motivo||'—'}</td>
+                <td><select class="status-select" onchange="alterarStatus(${p.id},this.value)"><option value="Pendente" ${p.status==='Pendente'?'selected':''}>⏳ Pendente</option><option value="Resolvido" ${p.status==='Resolvido'?'selected':''}>✅ Resolvido</option></select></td>
+                <td>${new Date(p.data).toLocaleString('pt-BR')}</td>`;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            window.alterarStatus = function(id, novoStatus) {
+                const p = problemas.find(x => x.id === id);
+                if (p) { p.status = novoStatus;
+                    salvarProblemas();
+                    atualizarHistorico();
+                    atualizarKPIs();
+                    showToast('Status atualizado.', 'success'); }
+            };
+            window.abrirLightbox = function(src) {
+                document.getElementById('lightboxImg').src = src;
+                document.getElementById('lightbox').style.display = 'flex';
+            };
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('lightbox')
+                    .style.display = 'none'; });
+
+            // ---------- FILTROS ----------
+            document.getElementById('btnFiltrar').addEventListener('click', () => {
+                atualizarHistorico({
+                    inspetor: document.getElementById('filtroInspetor').value,
+                    motivo: document.getElementById('filtroMotivo').value,
+                    mes: document.getElementById('filtroMes').value,
+                    dia: document.getElementById('filtroDia').value
+                });
+            });
+            document.getElementById('btnLimparFiltro').addEventListener('click', () => {
+                ['filtroInspetor', 'filtroMotivo', 'filtroMes', 'filtroDia'].forEach(id => document.getElementById(
+                    id).value = '');
+                atualizarHistorico();
+            });
+
+            // ---------- KPIs & GRÁFICOS ----------
+            let chartInsp, chartStatus, chartMotivos;
+
+            function atualizarKPIs() {
+                const total = problemas.length;
+                const resolvidos = problemas.filter(p => p.status === 'Resolvido').length;
+                const pendentes = total - resolvidos;
+                const motivosUnicos = new Set(problemas.map(p => p.motivo).filter(Boolean)).size;
+                animateCounter('kpiTotal', total);
+                animateCounter('kpiResolvidos', resolvidos);
+                animateCounter('kpiPendentes', pendentes);
+                animateCounter('kpiMotivos', motivosUnicos);
+                renderGraficos();
+            }
+
+            function animateCounter(id, target) {
+                const el = document.getElementById(id);
+                const cur = parseInt(el.textContent) || 0;
+                if (cur === target) return;
+                const start = performance.now();
+                const dur = 600;
+                (function step(now) {
+                    const p = Math.min((now - start) / dur, 1);
+                    el.textContent = Math.round(cur + (target - cur) * (1 - Math.pow(1 - p, 3)));
+                    if (p < 1) requestAnimationFrame(step);
+                })(start);
+            }
+
+            function renderGraficos() {
+                const ctx1 = document.getElementById('chartInspetores').getContext('2d');
+                const insp = {};
+                problemas.forEach(p => { insp[p.inspetor] = (insp[p.inspetor] || 0) + 1; });
+                const sortedInsp = Object.entries(insp).sort((a, b) => b[1] - a[1]).slice(0, 6);
+                if (chartInsp) chartInsp.destroy();
+                chartInsp = new Chart(ctx1, {
+                    type: 'bar',
+                    data: {
+                        labels: sortedInsp.map(e => e[0]),
+                        datasets: [{ label: 'Registros', data: sortedInsp.map(e => e[1]),
+                            backgroundColor: 'rgba(46,232,155,0.7)', borderRadius: 8,
+                            borderColor: 'rgba(46,232,155,0.4)', borderWidth: 1 }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { ticks: { color: '#8a9e93' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            x: { ticks: { color: '#8a9e93' } } }
+                    }
+                });
+
+                const ctx2 = document.getElementById('chartStatus').getContext('2d');
+                const res = problemas.filter(p => p.status === 'Resolvido').length;
+                const pen = problemas.length - res;
+                if (chartStatus) chartStatus.destroy();
+                chartStatus = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: { labels: ['Resolvidos', 'Pendentes'], datasets: [{ data: [res, pen], backgroundColor: [
+                                'rgba(46,232,155,0.7)', 'rgba(240,185,91,0.6)'
+                            ], borderWidth: 2 }] },
+                    options: { responsive: true, plugins: { legend: { labels: { color: '#c8dcd0' } } } }
+                });
+
+                const ctx3 = document.getElementById('chartMotivos').getContext('2d');
+                const mot = {};
+                problemas.forEach(p => { if (p.motivo) mot[p.motivo] = (mot[p.motivo] || 0) + 1; });
+                const sortedMot = Object.entries(mot).sort((a, b) => b[1] - a[1]).slice(0, 8);
+                if (chartMotivos) chartMotivos.destroy();
+                chartMotivos = new Chart(ctx3, {
+                    type: 'bar',
+                    data: {
+                        labels: sortedMot.map(e => e[0]),
+                        datasets: [{ label: 'Ocorrências por Motivo', data: sortedMot.map(e => e[1]),
+                            backgroundColor: 'rgba(26,138,86,0.7)', borderRadius: 8,
+                            borderColor: 'rgba(46,232,155,0.3)', borderWidth: 1 }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { ticks: { color: '#8a9e93' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            y: { ticks: { color: '#8a9e93' } } }
+                    }
+                });
+            }
+
+            function atualizarTudo() {
+                atualizarHistorico();
+                atualizarKPIs();
+            }
+
+            // ---------- PDF PROFISSIONAL ----------
+            document.getElementById('btnGerarPdf').addEventListener('click', async () => {
+                const periodo = document.getElementById('periodoPdf').value;
+                let dados = [...problemas];
+                const agora = new Date();
+                if (periodo === 'semana') {
+                    const limite = new Date(agora.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    dados = dados.filter(p => new Date(p.data) >= limite);
+                } else if (periodo === 'mes') {
+                    const limite = new Date(agora.getFullYear(), agora.getMonth() - 1, agora.getDate());
+                    dados = dados.filter(p => new Date(p.data) >= limite);
+                } else if (periodo === 'ano') {
+                    const limite = new Date(agora.getFullYear() - 1, agora.getMonth(), agora.getDate());
+                    dados = dados.filter(p => new Date(p.data) >= limite);
+                }
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pageW = 210;
+                const margin = 15;
+                let y = margin;
+
+                // Cabeçalho
+                pdf.setFillColor(10, 15, 13);
+                pdf.rect(0, 0, pageW, 35, 'F');
+                pdf.setTextColor(46, 232, 155);
+                pdf.setFontSize(18);
+                pdf.setFont('helvetica', 'bold');
+                pdf.text('DIMEP SISTEMA', margin, 18);
+                pdf.setFontSize(10);
+                pdf.setTextColor(160, 184, 170);
+                pdf.text('Relatório de Gestão de Problemas', margin, 26);
+                pdf.setFontSize(8);
+                pdf.text(`Gerado em: ${new Date().toLocaleString('pt-BR')}`, pageW - margin, 26, { align: 'right' });
+
+                y = 42;
+                // Resumo KPIs
+                const total = dados.length;
+                const resolvidos = dados.filter(p => p.status === 'Resolvido').length;
+                const pendentes = total - resolvidos;
+                pdf.setFontSize(13);
+                pdf.setTextColor(255, 255, 255);
+                pdf.text('Resumo de Indicadores', margin, y);
+                y += 8;
+                pdf.setFontSize(10);
+                pdf.setTextColor(200, 220, 210);
+                pdf.text(`Total de registros: ${total}    |    Resolvidos: ${resolvidos}    |    Pendentes: ${pendentes}    |    Taxa de resolução: ${total>0?Math.round((resolvidos/total)*100):0}%`,
+                    margin, y);
+                y += 10;
+
+                // Tabela de problemas
+                pdf.setFontSize(12);
+                pdf.setTextColor(46, 232, 155);
+                pdf.text('Registros de Problemas', margin, y);
+                y += 7;
+                pdf.setFontSize(8);
+                pdf.setTextColor(180, 200, 190);
+                const headers = ['Data', 'Inspetor', 'Lote', 'Título', 'Motivo', 'Status'];
+                const colW = [28, 28, 18, 40, 32, 20];
+                let x = margin;
+                pdf.setFillColor(30, 45, 38);
+                pdf.rect(margin, y - 4, pageW - 2 * margin, 6, 'F');
+                headers.forEach((h, i) => {
+                    pdf.setTextColor(46, 232, 155);
+                    pdf.text(h, x, y);
+                    x += colW[i];
+                });
+                y += 4;
+                pdf.setDrawColor(60, 80, 70);
+                pdf.line(margin, y, pageW - margin, y);
+                y += 3;
+
+                dados.sort((a, b) => new Date(b.data) - new Date(a.data));
+                dados.forEach(p => {
+                    if (y > 270) {
+                        pdf.addPage();
+                        y = margin;
+                    }
+                    x = margin;
+                    const row = [
+                        new Date(p.data).toLocaleDateString('pt-BR'),
+                        p.inspetor.substring(0, 18),
+                        (p.lote || '-').substring(0, 12),
+                        p.titulo.substring(0, 28),
+                        (p.motivo || '-').substring(0, 20),
+                        p.status
+                    ];
+                    pdf.setTextColor(200, 215, 205);
+                    row.forEach((txt, i) => {
+                        pdf.text(txt, x, y);
+                        x += colW[i];
+                    });
+                    y += 5;
+                    pdf.setDrawColor(40, 55, 45);
+                    pdf.line(margin, y - 1, pageW - margin, y - 1);
+                });
+
+                // Capturar gráficos e adicionar
+                try {
+                    const canvas1 = await html2canvas(document.getElementById('chartInspetores'), { scale: 2,
+                        backgroundColor: '#0a0f0d' });
+                    const canvas2 = await html2canvas(document.getElementById('chartMotivos'), { scale: 2,
+                        backgroundColor: '#0a0f0d' });
+                    if (y > 200) { pdf.addPage();
+                        y = margin; }
+                    pdf.addImage(canvas1.toDataURL('image/png'), 'PNG', margin, y, 90, 55);
+                    pdf.addImage(canvas2.toDataURL('image/png'), 'PNG', 110, y, 90, 55);
+                } catch (e) {}
+
+                pdf.save(`DIMEP_Relatorio_${periodo}_${new Date().toISOString().slice(0,10)}.pdf`);
+                showToast('Relatório PDF gerado com sucesso!', 'success');
+            });
+
+            // ---------- USUÁRIOS ----------
+            document.getElementById('btnManageUsers').addEventListener('click', () => {
+                document.getElementById('modalUsuarios').classList.add('active');
+                renderListaUsuarios();
+            });
+            document.getElementById('btnFecharModal').addEventListener('click', () => document.getElementById(
+                'modalUsuarios').classList.remove('active'));
+            document.getElementById('modalUsuarios').addEventListener('click', function(e) { if (e.target === this) this
+                    .classList.remove('active'); });
+            document.getElementById('btnCriarUsuario').addEventListener('click', () => {
+                const nome = document.getElementById('novoUsuario').value.trim();
+                const senha = document.getElementById('novaSenha').value.trim();
+                const tipo = document.getElementById('novoTipo').value;
+                if (!nome || !senha) return showToast('Preencha todos os campos.', 'error');
+                if (users.find(u => u.username === nome)) return showToast('Usuário já existe.', 'error');
+                users.push({ username: nome, password: senha, role: tipo });
+                salvarUsuarios();
+                renderListaUsuarios();
+                document.getElementById('novoUsuario').value = '';
+                document.getElementById('novaSenha').value = '';
+                showToast('Usuário criado!', 'success');
+            });
+
+            function renderListaUsuarios() {
+                const ul = document.getElementById('listaUsuarios');
+                ul.innerHTML = '';
+                users.forEach(u => {
+                    const li = document.createElement('li');
+                    li.innerHTML =
+                        `${u.username} <span style="font-size:0.7rem;padding:0.2rem 0.6rem;border-radius:15px;background:rgba(46,232,155,0.15);color:var(--green-accent);">${u.role}</span>`;
+                    ul.appendChild(li);
+                });
+            }
+
+            // ---------- PARTÍCULAS ----------
+            function initParticles() {
+                const canvas = document.getElementById('particlesCanvas');
+                const ctx = canvas.getContext('2d');
+                let particles = [];
+                const max = 50;
+
+                function resize() { canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight; }
+                resize();
+                window.addEventListener('resize', resize);
+                class Particle {
+                    constructor() { this.reset(); }
+                    reset() {
+                        this.x = Math.random() * canvas.width;
+                        this.y = Math.random() * canvas.height;
+                        this.size = Math.random() * 2 + 0.5;
+                        this.speedX = (Math.random() - 0.5) * 0.4;
+                        this.speedY = (Math.random() - 0.5) * 0.4;
+                        this.opacity = Math.random() * 0.5 + 0.1;
+                    }
+                    update() {
+                        this.x += this.speedX;
+                        this.y += this.speedY;
+                        if (this.x < -10) this.x = canvas.width + 10;
+                        if (this.x > canvas.width + 10) this.x = -10;
+                        if (this.y < -10) this.y = canvas.height + 10;
+                        if (this.y > canvas.height + 10) this.y = -10;
+                    }
+                    draw(ctx) {
+                        ctx.beginPath();
+                        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(46,232,155,${this.opacity})`;
+                        ctx.fill();
+                        ctx.shadowColor = 'rgba(46,232,155,0.4)';
+                        ctx.shadowBlur = 5;
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                }
+                for (let i = 0; i < max; i++) particles.push(new Particle());
+
+                function animate() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    particles.forEach(p => { p.update();
+                        p.draw(ctx); });
+                    for (let i = 0; i < particles.length; i++) {
+                        for (let j = i + 1; j < particles.length; j++) {
+                            const dx = particles[i].x - particles[j].x;
+                            const dy = particles[i].y - particles[j].y;
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+                            if (dist < 110) {
+                                ctx.beginPath();
+                                ctx.moveTo(particles[i].x, particles[i].y);
+                                ctx.lineTo(particles[j].x, particles[j].y);
+                                ctx.strokeStyle =
+                                `rgba(46,232,155,${0.05*(1-dist/110)})`;
+                                ctx.lineWidth = 0.5;
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                    requestAnimationFrame(animate);
+                }
+                animate();
+            }
+            initParticles();
+
+            // ---------- INIT ----------
+            inicializarDados();
+            atualizarTudo();
+        })();
+    </script>
+</body>
+</html>
